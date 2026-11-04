@@ -1,0 +1,4 @@
+plugins {
+
+    id("org.springframework.boot") version "3.5.16" apply false
+}
