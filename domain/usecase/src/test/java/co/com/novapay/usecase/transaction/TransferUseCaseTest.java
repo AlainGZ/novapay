@@ -9,7 +9,6 @@ import co.com.novapay.model.transaction.Transaction;
 import co.com.novapay.model.transaction.TransactionStatus;
 import co.com.novapay.model.transaction.gateways.TransactionRepository;
 import co.com.novapay.model.user.UserId;
-import co.com.novapay.usecase.account.TransferUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;

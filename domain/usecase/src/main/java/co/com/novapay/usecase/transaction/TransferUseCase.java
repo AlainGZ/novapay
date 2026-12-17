@@ -1,4 +1,4 @@
-package co.com.novapay.usecase.account;
+package co.com.novapay.usecase.transaction;
 
 import co.com.novapay.model.account.Account;
 import co.com.novapay.model.account.AccountId;
