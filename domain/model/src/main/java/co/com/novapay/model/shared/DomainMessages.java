@@ -38,4 +38,9 @@ public final class DomainMessages {
 	public static final String NULL_TX_AMOUNT        = "El monto de la transacción no puede ser nulo";
 	public static final String INVALID_STATUS_CHANGE = "Transición de estado inválida: %s -> %s";
 	public static final String SELF_TRANSFER         = "La cuenta origen y destino no pueden ser la misma";
+
+	// --- Casos de uso ---
+	public static final String ACCOUNT_NOT_FOUND = "Cuenta no encontrada: %s";
+	public static final String USER_NOT_FOUND    = "Usuario no encontrado: %s";
+	public static final String EMAIL_ALREADY_USED = "El correo ya está registrado: %s";
 }
