@@ -1,0 +1,8 @@
+CREATE TABLE accounts (
+id UUID PRIMARY KEY,
+account_number VARCHAR(34) NOT NULL UNIQUE,
+user_id UUID NOT NULL,
+balance NUMERIC(19, 4) NOT NULL,
+currency VARCHAR(3) NOT NULL,
+version BIGINT NOT NULL
+);

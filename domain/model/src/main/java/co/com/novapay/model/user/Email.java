@@ -17,4 +17,8 @@ public record Email(String value) {
 			throw new InvalidEmailException(DomainMessages.INVALID_EMAIL.formatted(value));
 		}
 	}
+
+	public static Email of(String value){
+		return new Email(value);
+	}
 }

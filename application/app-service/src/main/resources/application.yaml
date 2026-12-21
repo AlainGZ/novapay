@@ -4,3 +4,13 @@ server:
 spring:
   application:
     name: novapay
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5433/novapay
+    username: novapay
+    password: novapay
+  flyway:
+    enabled: true
+    url: jdbc:postgresql://localhost:5433/novapay
+    user: novapay
+    password: novapay
+    locations: classpath:db/migration
