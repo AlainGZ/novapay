@@ -1,0 +1,67 @@
+package co.com.novapay.api.account;
+
+import co.com.novapay.api.dto.AccountResponse;
+import co.com.novapay.api.dto.AmountRequest;
+import co.com.novapay.api.dto.CreateAccountRequest;
+import co.com.novapay.model.account.AccountId;
+import co.com.novapay.model.shared.Money;
+import co.com.novapay.model.user.UserId;
+import co.com.novapay.usecase.account.CreateAccountUseCase;
+import co.com.novapay.usecase.account.DepositUseCase;
+import co.com.novapay.usecase.account.GetAccountUseCase;
+import co.com.novapay.usecase.account.WithdrawUseCase;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.server.ServerRequest;
+import org.springframework.web.reactive.function.server.ServerResponse;
+import reactor.core.publisher.Mono;
+
+import java.util.Currency;
+
+@Component
+public class AccountHandler {
+
+	private final CreateAccountUseCase createAccount;
+	private final GetAccountUseCase getAccount;
+	private final DepositUseCase deposit;
+	private final WithdrawUseCase withdraw;
+
+	public AccountHandler(CreateAccountUseCase createAccount, GetAccountUseCase getAccount, DepositUseCase deposit, WithdrawUseCase withdraw){
+		this.createAccount =createAccount;
+		this.getAccount = getAccount;
+		this.deposit = deposit;
+		this.withdraw = withdraw;
+	}
+
+	public Mono<ServerResponse> create(ServerRequest request) {
+		return request.bodyToMono(CreateAccountRequest.class)
+				.flatMap(body -> createAccount.create(
+						UserId.of(body.userId()), Currency.getInstance(body.currency())))
+				.flatMap(account -> ServerResponse.status(HttpStatus.CREATED)
+						.bodyValue(AccountResponse.from(account)));
+	}
+
+	public Mono<ServerResponse> getById(ServerRequest request){
+		AccountId id = AccountId.of(request.pathVariable("id"));
+		return getAccount.getById(id)
+				.flatMap(account -> ServerResponse.ok().bodyValue(AccountResponse.from(account)));
+	}
+
+	public Mono<ServerResponse> deposit(ServerRequest request){
+		AccountId id = AccountId.of(request.pathVariable("id"));
+		return request.bodyToMono(AmountRequest.class)
+				.flatMap(body -> deposit.deposit(id, toMoney(body)))
+				.flatMap(account -> ServerResponse.ok().bodyValue(AccountResponse.from(account)));
+	}
+
+	public Mono<ServerResponse> withdraw(ServerRequest request) {
+		AccountId id = AccountId.of(request.pathVariable("id"));
+		return request.bodyToMono(AmountRequest.class)
+				.flatMap(body -> withdraw.withdraw(id, toMoney(body)))
+				.flatMap(account -> ServerResponse.ok().bodyValue(AccountResponse.from(account)));
+	}
+
+	private Money toMoney(AmountRequest body) {
+		return Money.of(body.amount(), Currency.getInstance(body.currency()));
+	}
+}

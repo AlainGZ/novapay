@@ -1,0 +1,44 @@
+package co.com.novapay.config;
+
+import co.com.novapay.model.account.gateways.AccountRepository;
+import co.com.novapay.model.shared.TransactionManager;
+import co.com.novapay.model.transaction.gateways.TransactionRepository;
+import co.com.novapay.usecase.account.CreateAccountUseCase;
+import co.com.novapay.usecase.account.DepositUseCase;
+import co.com.novapay.usecase.account.GetAccountUseCase;
+import co.com.novapay.usecase.account.WithdrawUseCase;
+import co.com.novapay.usecase.transaction.TransferUseCase;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class UseCaseConfig {
+
+	@Bean
+	public CreateAccountUseCase createAccountUseCase(AccountRepository accountRepository) {
+		return new CreateAccountUseCase(accountRepository);
+	}
+
+	@Bean
+	public GetAccountUseCase getAccountUseCase(AccountRepository accountRepository) {
+		return new GetAccountUseCase(accountRepository);
+	}
+
+	@Bean
+	public DepositUseCase depositUseCase(AccountRepository accountRepository) {
+		return new DepositUseCase(accountRepository);
+	}
+
+	@Bean
+	public WithdrawUseCase withdrawUseCase(AccountRepository accountRepository) {
+		return new WithdrawUseCase(accountRepository);
+	}
+
+	@Bean
+	public TransferUseCase transferUseCase(AccountRepository accountRepository,
+										   TransactionRepository transactionRepository,
+										   TransactionManager transactionManager) {
+		return new TransferUseCase(accountRepository, transactionRepository, transactionManager);
+	}
+
+}
