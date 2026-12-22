@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: novapay-pg
+    environment:
+      POSTGRES_DB: novapay
+      POSTGRES_USER: novapay
+      POSTGRES_PASSWORD: novapay
+    ports:
+      - "5433:5432"
+    volumes:
+      - novapay-pg-data:/var/lib/postgresql/data
+
+volumes:
+  novapay-pg-data:

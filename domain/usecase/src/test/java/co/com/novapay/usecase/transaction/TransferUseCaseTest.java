@@ -5,6 +5,7 @@ import co.com.novapay.model.account.AccountId;
 import co.com.novapay.model.account.gateways.AccountRepository;
 import co.com.novapay.model.shared.InsufficientFundsException;
 import co.com.novapay.model.shared.Money;
+import co.com.novapay.model.shared.TransactionManager;
 import co.com.novapay.model.transaction.Transaction;
 import co.com.novapay.model.transaction.TransactionStatus;
 import co.com.novapay.model.transaction.gateways.TransactionRepository;
@@ -19,21 +20,29 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-public class TransferUseCaseTest {
+class TransferUseCaseTest {
 
 	private AccountRepository accountRepository;
 	private TransactionRepository transactionRepository;
 	private TransferUseCase useCase;
 
+
+	private final TransactionManager passthroughTxManager = new TransactionManager() {
+		@Override
+		public <T> Mono<T> executeInTransaction(Mono<T> action) {
+			return action;
+		}
+	};
+
 	@BeforeEach
-	void setUp(){
+	void setUp() {
 		accountRepository = mock(AccountRepository.class);
 		transactionRepository = mock(TransactionRepository.class);
-		useCase = new TransferUseCase(accountRepository, transactionRepository);
+		useCase = new TransferUseCase(accountRepository, transactionRepository, passthroughTxManager);
 	}
 
-	private Account cuenta(AccountId id, String saldo){
-		return Account.rehydrate(id, "ACC-"+ id.value(), UserId.newId(), Money.of(saldo, "USD"), 0L);
+	private Account cuenta(AccountId id, String saldo) {
+		return Account.rehydrate(id, "ACC-" + id.value(), UserId.newId(), Money.of(saldo, "USD"), 0L);
 	}
 
 	@Test
@@ -44,7 +53,6 @@ public class TransferUseCaseTest {
 		when(accountRepository.findById(destino)).thenReturn(Mono.just(cuenta(destino, "0")));
 		when(accountRepository.save(any(Account.class)))
 				.thenAnswer(inv -> Mono.just(inv.getArgument(0)));
-
 		when(transactionRepository.save(any(Transaction.class)))
 				.thenAnswer(inv -> Mono.just(inv.getArgument(0)));
 
@@ -53,9 +61,8 @@ public class TransferUseCaseTest {
 				.verifyComplete();
 	}
 
-
 	@Test
-	void fallaSiElOrigenNoTieneFondos(){
+	void fallaSiElOrigenNoTieneFondos() {
 		AccountId origen = AccountId.newId();
 		AccountId destino = AccountId.newId();
 		when(accountRepository.findById(origen)).thenReturn(Mono.just(cuenta(origen, "10")));
