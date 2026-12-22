@@ -30,7 +30,7 @@ public class AccountR2dbcAdapterIT {
 
 	@Container
 	@ServiceConnection
-	static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+	static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine").withStartupTimeout(java.time.Duration.ofMinutes(3));
 
 	@Autowired
 	AccountR2dbcAdapter adapter;
