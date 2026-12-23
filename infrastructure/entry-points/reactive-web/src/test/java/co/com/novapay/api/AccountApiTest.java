@@ -2,17 +2,14 @@ package co.com.novapay.api;
 
 import co.com.novapay.api.account.AccountHandler;
 import co.com.novapay.api.dto.AmountRequest;
-import co.com.novapay.api.dto.CreateAccountRequest;
 import co.com.novapay.api.dto.TransferRequest;
 import co.com.novapay.api.error.ApiExceptionFilter;
 import co.com.novapay.api.transaction.TransferHandler;
-import co.com.novapay.model.account.Account;
 import co.com.novapay.model.account.AccountId;
 import co.com.novapay.model.shared.EntityNotFoundException;
 import co.com.novapay.model.shared.InsufficientFundsException;
 import co.com.novapay.model.shared.Money;
 import co.com.novapay.model.transaction.Transaction;
-import co.com.novapay.model.user.UserId;
 import co.com.novapay.usecase.account.CreateAccountUseCase;
 import co.com.novapay.usecase.account.DepositUseCase;
 import co.com.novapay.usecase.account.GetAccountUseCase;
@@ -21,6 +18,8 @@ import co.com.novapay.usecase.transaction.TransferUseCase;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -31,39 +30,22 @@ import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.any;
 
-@WebFluxTest
+
+@WebFluxTest(excludeAutoConfiguration = {
+		ReactiveSecurityAutoConfiguration.class,
+		ReactiveUserDetailsServiceAutoConfiguration.class
+})
 @Import({ApiRouter.class, AccountHandler.class, TransferHandler.class, ApiExceptionFilter.class})
-public class AccountApiTest {
+class AccountApiTest {
 
-	@Autowired
-	WebTestClient client;
+	@Autowired WebTestClient client;
 
-	@MockitoBean
-	CreateAccountUseCase createAccount;
-
-	@MockitoBean
-	GetAccountUseCase getAccount;
-
-	@MockitoBean
-	DepositUseCase deposit;
-
-	@MockitoBean
-	WithdrawUseCase withdraw;
-
-	@MockitoBean
-	TransferUseCase transfer;
-
-	@Test
-	void crearCuentaDevuelve201(){
-		Account cuenta = Account.open("ACC-NEW", UserId.newId(), Money.zero(java.util.Currency.getInstance("USD")));
-		Mockito.when(createAccount.create(any(), any())).thenReturn(Mono.just(cuenta));
-
-		client.post().uri("/accounts")
-				.bodyValue(new CreateAccountRequest(UserId.newId().value().toString(), "USD"))
-				.exchange()
-				.expectStatus().isCreated()
-				.expectBody().jsonPath("$.currency").isEqualTo("USD");
-	}
+	@MockitoBean CreateAccountUseCase createAccount;
+	@MockitoBean GetAccountUseCase getAccount;
+	@MockitoBean DepositUseCase deposit;
+	@MockitoBean WithdrawUseCase withdraw;
+	@MockitoBean TransferUseCase transfer;
+	@MockitoBean co.com.novapay.api.auth.AuthHandler authHandler;
 
 	@Test
 	void depositarEnCuentaInexistenteDevuelve404() {

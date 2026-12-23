@@ -29,7 +29,7 @@ public class UserR2dbcAdapter implements UserRepository {
 	}
 
 	@Override
-	public Mono<Boolean> existByEmail(Email email){
+	public Mono<Boolean> existsByEmail(Email email){
 		return repository.existsByEmail(email.value());
 	}
 }

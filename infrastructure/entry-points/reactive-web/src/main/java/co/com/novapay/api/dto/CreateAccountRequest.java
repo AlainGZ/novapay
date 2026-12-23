@@ -1,4 +1,4 @@
 package co.com.novapay.api.dto;
 
-public record CreateAccountRequest(String userId, String currency) {
+public record CreateAccountRequest(String currency) {
 }
