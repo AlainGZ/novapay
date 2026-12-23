@@ -7,5 +7,5 @@ import reactor.core.publisher.Mono;
 public interface UserRepository {
 	Mono<User> save(User user);
 	Mono<User> findByEmail(Email email);
-	Mono<Boolean> existByEmail(Email email);
+	Mono<Boolean> existsByEmail(Email email);
 }

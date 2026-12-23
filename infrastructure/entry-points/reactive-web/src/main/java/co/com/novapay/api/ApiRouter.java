@@ -1,6 +1,7 @@
 package co.com.novapay.api;
 
 import co.com.novapay.api.account.AccountHandler;
+import co.com.novapay.api.auth.AuthHandler;
 import co.com.novapay.api.error.ApiExceptionFilter;
 import co.com.novapay.api.transaction.TransferHandler;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +15,10 @@ import static org.springframework.web.reactive.function.server.RouterFunctions.r
 public class ApiRouter {
 
 	@Bean
-	public RouterFunction<ServerResponse> apiRoutes(AccountHandler account, TransferHandler transfer, ApiExceptionFilter errorFilter){
+	public RouterFunction<ServerResponse> apiRoutes(AuthHandler auth, AccountHandler account, TransferHandler transfer, ApiExceptionFilter errorFilter){
 		return route()
+				.POST("/auth/register", auth::register)
+				.POST("/auth/login", auth::login)
 				.POST("/accounts", account::create)
 				.GET("/accounts/{id}", account::getById)
 				.POST("/accounts/{id}/deposit", account::deposit)

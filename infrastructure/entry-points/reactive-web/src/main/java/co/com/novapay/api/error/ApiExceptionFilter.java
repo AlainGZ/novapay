@@ -24,6 +24,7 @@ public class ApiExceptionFilter implements HandlerFilterFunction<ServerResponse,
 			case InsufficientFundsException e -> HttpStatus.UNPROCESSABLE_ENTITY;
 			case OptimisticLockConflictException e -> HttpStatus.CONFLICT;
 			case EmailAlreadyUsedException e -> HttpStatus.CONFLICT;
+			case InvalidCredentialsException e -> HttpStatus.UNAUTHORIZED;
 			case DomainException e -> HttpStatus.BAD_REQUEST;
 			case IllegalArgumentException e -> HttpStatus.BAD_REQUEST;
 			default -> HttpStatus.INTERNAL_SERVER_ERROR;

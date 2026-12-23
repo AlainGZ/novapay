@@ -34,11 +34,11 @@ public class AccountHandler {
 	}
 
 	public Mono<ServerResponse> create(ServerRequest request) {
-		return request.bodyToMono(CreateAccountRequest.class)
-				.flatMap(body -> createAccount.create(
-						UserId.of(body.userId()), Currency.getInstance(body.currency())))
-				.flatMap(account -> ServerResponse.status(HttpStatus.CREATED)
-						.bodyValue(AccountResponse.from(account)));
+		return request.principal()
+				.map(principal -> UserId.of(principal.getName()))
+				.flatMap(owner -> request.bodyToMono(CreateAccountRequest.class)
+						.flatMap(body -> createAccount.create(owner, Currency.getInstance(body.currency()))))
+				.flatMap(account -> ServerResponse.status(HttpStatus.CREATED).bodyValue(AccountResponse.from(account)));
 	}
 
 	public Mono<ServerResponse> getById(ServerRequest request){

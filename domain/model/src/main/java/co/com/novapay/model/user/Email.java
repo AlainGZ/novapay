@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 
 public record Email(String value) {
 
-	private static final Pattern PATTERN = Pattern.compile("^[\\\\w.+-]+@[\\\\w-]+\\\\.[\\\\w.-]+$");
+	private static final Pattern PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
 	public Email {
 		Objects.requireNonNull(value, DomainMessages.NULL_EMAIL);

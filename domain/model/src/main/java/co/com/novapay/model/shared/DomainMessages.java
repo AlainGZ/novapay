@@ -46,4 +46,7 @@ public final class DomainMessages {
 
 	// Persistencia
 	public static final String CONCURRENCY_CONFLICT = "Conflicto de concurrencia al actualizar la cuenta: %s";
+
+	// Autenticación
+	public static final String INVALID_CREDENTIALS = "Credenciales inválidas";
 }
