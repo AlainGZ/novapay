@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "NovaPay",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "accountA", "value": "" },
+    { "key": "accountB", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Registrar",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"ana@mail.com\",\n  \"password\": \"secret123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+      }
+    },
+    {
+      "name": "2. Login",
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set(\"token\", pm.response.json().token);"] }
+      }],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"ana@mail.com\",\n  \"password\": \"secret123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      }
+    },
+    {
+      "name": "3. Crear cuenta A",
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set(\"accountA\", pm.response.json().id);"] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"currency\": \"USD\"\n}" },
+        "url": { "raw": "{{baseUrl}}/accounts", "host": ["{{baseUrl}}"], "path": ["accounts"] }
+      }
+    },
+    {
+      "name": "4. Depositar en A",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"amount\": 100,\n  \"currency\": \"USD\"\n}" },
+        "url": { "raw": "{{baseUrl}}/accounts/{{accountA}}/deposits", "host": ["{{baseUrl}}"], "path": ["accounts", "{{accountA}}", "deposits"] }
+      }
+    },
+    {
+      "name": "5. Saldo de A",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/accounts/{{accountA}}", "host": ["{{baseUrl}}"], "path": ["accounts", "{{accountA}}"] }
+      }
+    },
+    {
+      "name": "6. Crear cuenta B",
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set(\"accountB\", pm.response.json().id);"] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"currency\": \"USD\"\n}" },
+        "url": { "raw": "{{baseUrl}}/accounts", "host": ["{{baseUrl}}"], "path": ["accounts"] }
+      }
+    },
+    {
+      "name": "7. Transferir A -> B",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"sourceId\": \"{{accountA}}\",\n  \"destinationId\": \"{{accountB}}\",\n  \"amount\": 30,\n  \"currency\": \"USD\"\n}" },
+        "url": { "raw": "{{baseUrl}}/transfers", "host": ["{{baseUrl}}"], "path": ["transfers"] }
+      }
+    },
+    {
+      "name": "8. Saldo de B",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/accounts/{{accountB}}", "host": ["{{baseUrl}}"], "path": ["accounts", "{{accountB}}"] }
+      }
+    }
+  ]
+}

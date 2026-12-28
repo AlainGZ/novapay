@@ -12,3 +12,5 @@ dependencies {
 
     implementation("org.springframework.boot:spring-boot-starter-webflux")
 }
+
+tasks.named("jar"){enabled = false}

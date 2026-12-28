@@ -1,15 +1,31 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: novapay-pg
     environment:
       POSTGRES_DB: novapay
       POSTGRES_USER: novapay
       POSTGRES_PASSWORD: novapay
     ports:
-      - "5433:5432"
-    volumes:
-      - novapay-pg-data:/var/lib/postgresql/data
-
-volumes:
-  novapay-pg-data:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U novapay -d novapay"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_R2DBC_URL: r2dbc:postgresql://postgres:5432/novapay
+      SPRING_R2DBC_USERNAME: novapay
+      SPRING_R2DBC_PASSWORD: novapay
+      SPRING_FLYWAY_URL: jdbc:postgresql://postgres:5432/novapay
+      SPRING_FLYWAY_USER: novapay
+      SPRING_FLYWAY_PASSWORD: novapay
+      NOVAPAY_JWT_SECRET: dev-secret-jwt-constante-0213486639-0173456624
+      NOVAPAY_JWT_EXPIRATION_MINUTES: "60"
