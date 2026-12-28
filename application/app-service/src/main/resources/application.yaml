@@ -4,18 +4,21 @@ server:
 spring:
   application:
     name: novapay
+  main:
+    web-application-type: reactive
+    allow-bean-definition-overriding: true
   r2dbc:
-    url: r2dbc:postgresql://localhost:5433/novapay
+    url: r2dbc:postgresql://localhost:5432/novapay
     username: novapay
     password: novapay
   flyway:
     enabled: true
-    url: jdbc:postgresql://localhost:5433/novapay
+    url: jdbc:postgresql://localhost:5432/novapay
     user: novapay
     password: novapay
     locations: classpath:db/migration
 
-  novapay:
-    jwt:
-      secret: ${JWT_SECRET:dev-secret-jwt-constante-0213486639-0173456624}
-      expiration-minutes: 60
+novapay:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-jwt-constante-0213486639-0173456624}
+    expiration-minutes: 60
