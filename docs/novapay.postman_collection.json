@@ -95,6 +95,13 @@
         "method": "GET",
         "url": { "raw": "{{baseUrl}}/accounts/{{accountB}}", "host": ["{{baseUrl}}"], "path": ["accounts", "{{accountB}}"] }
       }
+    },
+    {
+      "name": "9. Historial de A",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/accounts/{{accountA}}/transactions", "host": ["{{baseUrl}}"], "path": ["accounts", "{{accountA}}", "transactions"] }
+      }
     }
   ]
 }

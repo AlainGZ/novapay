@@ -2,6 +2,7 @@ package co.com.novapay.config;
 
 import co.com.novapay.model.account.gateways.AccountRepository;
 import co.com.novapay.model.shared.TransactionManager;
+import co.com.novapay.model.transaction.gateways.AuditLogGateway;
 import co.com.novapay.model.transaction.gateways.TransactionRepository;
 import co.com.novapay.model.user.gateways.PasswordHasher;
 import co.com.novapay.model.user.gateways.TokenProvider;
@@ -12,6 +13,7 @@ import co.com.novapay.usecase.account.GetAccountUseCase;
 import co.com.novapay.usecase.account.WithdrawUseCase;
 import co.com.novapay.usecase.auth.AuthenticateUseCase;
 import co.com.novapay.usecase.auth.RegisterUseCase;
+import co.com.novapay.usecase.transaction.GetTransactionHistoryUseCase;
 import co.com.novapay.usecase.transaction.TransferUseCase;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,8 +44,14 @@ public class UseCaseConfig {
 	@Bean
 	public TransferUseCase transferUseCase(AccountRepository accountRepository,
 										   TransactionRepository transactionRepository,
-										   TransactionManager transactionManager) {
-		return new TransferUseCase(accountRepository, transactionRepository, transactionManager);
+										   TransactionManager transactionManager,
+										   AuditLogGateway auditLog) {
+		return new TransferUseCase(accountRepository, transactionRepository, transactionManager, auditLog);
+	}
+
+	@Bean
+	public GetTransactionHistoryUseCase getTransactionHistoryUseCase(AuditLogGateway auditLog){
+		return new GetTransactionHistoryUseCase(auditLog);
 	}
 
 	@Bean
