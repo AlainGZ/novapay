@@ -21,6 +21,7 @@ public class ApiRouter {
 				.POST("/auth/login", auth::login)
 				.POST("/accounts", account::create)
 				.GET("/accounts/{id}", account::getById)
+				.GET("/accounts/{id}/transactions", account::history)
 				.POST("/accounts/{id}/deposits", account::deposit)
 				.POST("/accounts/{id}/withdrawals", account::withdraw)
 				.POST("/transfers", transfer::transfer)

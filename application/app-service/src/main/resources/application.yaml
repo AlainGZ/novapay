@@ -22,3 +22,7 @@ novapay:
   jwt:
     secret: ${JWT_SECRET:dev-secret-jwt-constante-0213486639-0173456624}
     expiration-minutes: 60
+  dynamodb:
+    endpoint: ${NOVAPAY_DYNAMODB_ENDPOINT:http://localhost:8000}
+    table: ${NOVAPAY_DYNAMODB_TABLE:audit_log}
+    region: ${NOVAPAY_DYNAMODB_REGION:us-east-1}

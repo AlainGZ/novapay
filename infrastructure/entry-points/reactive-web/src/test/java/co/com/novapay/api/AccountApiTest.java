@@ -46,6 +46,7 @@ class AccountApiTest {
 	@MockitoBean WithdrawUseCase withdraw;
 	@MockitoBean TransferUseCase transfer;
 	@MockitoBean co.com.novapay.api.auth.AuthHandler authHandler;
+	@MockitoBean GetTransactionHistoryUseCase getHistory;
 
 	@Test
 	void depositarEnCuentaInexistenteDevuelve404() {

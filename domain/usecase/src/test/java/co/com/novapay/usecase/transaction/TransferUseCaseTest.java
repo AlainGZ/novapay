@@ -8,10 +8,12 @@ import co.com.novapay.model.shared.Money;
 import co.com.novapay.model.shared.TransactionManager;
 import co.com.novapay.model.transaction.Transaction;
 import co.com.novapay.model.transaction.TransactionStatus;
+import co.com.novapay.model.transaction.gateways.AuditLogGateway;
 import co.com.novapay.model.transaction.gateways.TransactionRepository;
 import co.com.novapay.model.user.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -25,7 +27,7 @@ class TransferUseCaseTest {
 	private AccountRepository accountRepository;
 	private TransactionRepository transactionRepository;
 	private TransferUseCase useCase;
-
+	private AuditLogGateway auditLog;
 
 	private final TransactionManager passthroughTxManager = new TransactionManager() {
 		@Override
@@ -38,7 +40,9 @@ class TransferUseCaseTest {
 	void setUp() {
 		accountRepository = mock(AccountRepository.class);
 		transactionRepository = mock(TransactionRepository.class);
-		useCase = new TransferUseCase(accountRepository, transactionRepository, passthroughTxManager);
+		auditLog = mock(AuditLogGateway.class);
+		Mockito.when(auditLog.record(any())).thenReturn(Mono.<Void>empty());
+		useCase = new TransferUseCase(accountRepository, transactionRepository, passthroughTxManager, auditLog);
 	}
 
 	private Account cuenta(AccountId id, String saldo) {

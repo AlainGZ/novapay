@@ -11,13 +11,24 @@ services:
       test: ["CMD-SHELL", "pg_isready -U novapay -d novapay"]
       interval: 5s
       timeout: 5s
-      retries: 12
-      start_period: 40s
+      retries: 20
+      start_period: 90s
+
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    command: ["-jar", "DynamoDBLocal.jar", "-inMemory", "-sharedDb"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    ports:
+      - "8000:8000"
+
   app:
     build: .
     depends_on:
       postgres:
         condition: service_healthy
+      dynamodb:
+        condition: service_started
     ports:
       - "8080:8080"
     environment:
@@ -29,3 +40,6 @@ services:
       SPRING_FLYWAY_PASSWORD: novapay
       NOVAPAY_JWT_SECRET: dev-secret-jwt-constante-0213486639-0173456624
       NOVAPAY_JWT_EXPIRATION_MINUTES: "60"
+      NOVAPAY_DYNAMODB_ENDPOINT: http://dynamodb:8000
+      NOVAPAY_DYNAMODB_TABLE: audit_log
+      NOVAPAY_DYNAMODB_REGION: us-east-1
